@@ -1,0 +1,187 @@
+% !TeX program = xelatex
+% Adapted from the SZU Experiment Report Template by Chao Fan and Kewei Ou.
+% https://github.com/ChaoFan996/Experiment-Report-Template-SZU
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}
+\IfFileExists{xeCJK.sty}{%
+  \usepackage{xeCJK}
+  \IfFontExistsTF{Noto Serif CJK SC}
+    {\setCJKmainfont{Noto Serif CJK SC}}
+    {\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]}
+}{%
+  \setmainfont{Noto Serif CJK SC}
+  \XeTeXlinebreaklocale "zh"
+  \XeTeXlinebreakskip=0pt plus 1pt
+}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,amsmath,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[hidelinks]{hyperref}
+
+% 补填学号和实际提交日期。
+\newcommand*{\StudentNo}{}
+\newcommand*{\SubmissionDate}{}
+\newcommand*{\RepoURL}{https://github.com/dyk-l/project2}
+\newcommand{\Implemented}[1]{\textcolor{red!72!black}{#1}}
+\newcommand{\CoverRow}[2]{%
+  {\Large\makebox[3.2cm][l]{\textbf{#1}}%
+    \underline{\makebox[8cm][c]{#2}}}\\[0.5cm]}
+\newcommand{\ProjectImage}[1]{%
+  \includegraphics[width=\linewidth,height=5.1cm,keepaspectratio]{outputs/#1}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{8pt}
+\setlength{\abovecaptionskip}{4pt}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 \ 告}}\\[1.5cm]
+  \CoverRow{课程名称}{Python程序设计}
+  \CoverRow{项目名称}{Project 2 鸢尾花分类器可视化}
+  \CoverRow{学\quad\quad 院}{人工智能学院}
+  \CoverRow{专\quad\quad 业}{人工智能}
+  \CoverRow{指导教师}{舒婷}
+  {\Large\makebox[3.2cm][l]{\textbf{报\quad 告\quad 人}}%
+    \underline{\makebox[3cm][c]{丁韵锴}}\hspace{0.5cm}%
+    \textbf{学号}\underline{\makebox[3cm][c]{\StudentNo}}}\\[0.5cm]
+  \CoverRow{实验时间}{2026年11月27日}
+  \CoverRow{提交时间}{\SubmissionDate}
+  \vfill
+  {\Large\textbf{教务处制}}
+\end{titlepage}
+
+\section{实验目的（Objectives）}
+在同一验证集上比较逻辑回归与随机森林，通过二维类别区域、概率图和三维决策平面观察分类器的预测，并回放训练过程中决策边界的变化。
+
+\section{实验流程（Overview）}
+Iris 数据集有 setosa、versicolor 和 virginica 三个类别，共 150 条记录。二维任务使用花瓣长度和宽度，按类别分层划分为 105 条训练样本和 45 条验证样本，随机种子为 42。标准化参数由训练集计算，并应用到验证集和网格点。绘图使用原始厘米值。
+
+\begin{center}
+\begin{tikzpicture}[
+  process box/.style={draw=blue!55!black,fill=blue!4,rounded corners=2pt,
+    minimum height=9mm,align=center,font=\small,inner xsep=7pt},
+  node distance=6mm, >={Latex[length=2mm]}]
+  \node[process box] (split) {读取 Iris\\划分数据};
+  \node[process box,right=of split] (fit) {拟合分类器\\验证集评分};
+  \node[process box,right=of fit] (grid) {构造特征网格\\计算预测概率};
+  \node[process box,right=of grid] (plot) {绘制二维、三维图\\导出训练回放};
+  \draw[->] (split) -- (fit);
+  \draw[->] (fit) -- (grid);
+  \draw[->] (grid) -- (plot);
+\end{tikzpicture}
+\end{center}
+
+\section{二维实现与结果（Implementations and Results）}
+\Implemented{\textbf{TODO A--B}。\texttt{plot\_regions()} 按网格点的最高概率类别填充背景，并按真实标签绘制花朵散点。\texttt{plot\_probabilities()} 为每个类别单独绘图，两个模型统一使用 0--1 概率色阶。}
+
+\begin{center}
+\begin{tabular}{lrr}
+\hline
+分类器 & 验证集正确数 & 验证准确率\\
+\hline
+逻辑回归 & $41/45$ & $91.11\%$\\
+随机森林（100 棵树） & $43/45$ & $95.56\%$\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{figure}[h!]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \ProjectImage{logistic_regions.png}\par\small (a) 逻辑回归
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \ProjectImage{forest_regions.png}\par\small (b) 随机森林
+  \end{minipage}
+  \caption{二维分类区域。横轴为花瓣长度，纵轴为花瓣宽度，单位为 cm。}
+  \label{fig:regions}
+\end{figure}
+
+图~\ref{fig:regions} 中，setosa 在左下方较集中，versicolor 与 virginica 在交界处有重叠。逻辑回归的类别边界呈直线段，概率平滑过渡。随机森林的树沿特征轴分割，形成阶梯状边界。在本次划分上，随机森林多判对两条验证样本。
+
+\clearpage
+\section{三维实现与结果}
+取 versicolor 和 virginica 共 100 条样本，用萼片宽度 \(x_2\)、花瓣长度 \(x_3\) 和花瓣宽度 \(x_4\)（cm）拟合二分类逻辑回归。
+
+\Implemented{\textbf{TODO C--D}。把模型的线性分数设为 0，在特征网格上解出平面坐标，绘制灰色决策平面。再构造 \(10^3\) 个三维探测点，以 \(P(\mathrm{virginica})\) 给网格点着色，色条范围为 0--1。}
+\[
+  w_2x_2+w_3x_3+w_4x_4+b=0
+  \qquad\Longleftrightarrow\qquad P(\mathrm{virginica})=0.5 .
+\]
+
+\begin{figure}[h!]
+  \centering
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \ProjectImage{boundary_3d.png}\par\small (a) 决策平面与真实花朵
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}\centering
+    \ProjectImage{probability_3d.png}\par\small (b) 探测点的预测概率
+  \end{minipage}
+  \caption{三维视图。左图按真实类别着色，右图按模型预测概率着色。}
+  \label{fig:three}
+\end{figure}
+
+图~\ref{fig:three}(a) 中，决策平面两侧对应不同的预测类别。图~\ref{fig:three}(b) 显示了各位置的预测概率。固定两个特征、沿第三根轴看颜色，可以观察模型对该特征变化的反应。
+
+\section{扩展与讨论（Discussion）}
+\Implemented{\textbf{Task 4 训练回放}。\texttt{draw\_frame()} 用每轮保存的权重和偏置计算网格分数 \(G_{\mathrm{std}}W_e+b_e\)，取每个点得分最高的类别，再复用二维绘图函数上色。导出时逐帧标注轮次和准确率，将第 0 至 300 轮写成每秒 25 帧的 GIF。}
+
+图~\ref{fig:replay} 中，真实花朵的位置固定，分类区域随训练调整。从第 0 轮到第 300 轮，验证准确率由 \(26.67\%\) 变为 \(91.11\%\)，训练准确率由 \(26.67\%\) 变为 \(97.14\%\)。两种分类器的准确率比较使用二维任务的留出验证集。
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.94\linewidth,height=4.25cm,keepaspectratio]{outputs/learning_frames.png}
+  \caption{训练回放的首帧和末帧。}
+  \label{fig:replay}
+\end{figure}
+
+\smallskip
+\textbf{代码与复现。}%
+\ifx\RepoURL\empty
+  GitHub 仓库链接待填写。%
+\else
+  \expandafter\url\expandafter{\RepoURL}%
+\fi
+\quad 运行命令见 \texttt{README.md}，六张基础图和 GIF 位于 \texttt{outputs/}。
+
+\clearpage
+% 原模板教师批阅页
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}\hfill
+
+\vspace{1cm}
+\noindent \textbf{成绩评定：}
+\vspace{2cm}\hfill
+
+\vspace{1cm}
+\noindent\hfill \textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+\hfill\textbf{年}\quad\quad\textbf{月}\quad\quad\textbf{日}\quad
+
+\vspace{1cm}
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west,inner sep=0pt,text width=\dimexpr\paperwidth-4cm\relax]
+    at ($(current page.south west)+(2cm,3.1cm)$) {
+      \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+        \small
+        \noindent\textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+        \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+      \end{minipage}
+    };
+\end{tikzpicture}
+
+\end{document}
