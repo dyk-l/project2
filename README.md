@@ -23,9 +23,3 @@ python main.py --completed
 | `data/learning_history.csv` | 对应轮次的训练集与验证集准确率 |
 | `outputs/` | 六张基础图、原始训练回放 GIF 和报告使用的首尾帧对比 |
 | `report.tex` | 深圳大学模板实验报告 |
-
-## 编译报告
-
-用 Overleaf 导入 `report.tex` 和 `outputs/`，主文档选 `report.tex`，编译器选 XeLaTeX。也可在仓库根目录运行两次 `xelatex report.tex`。
-
-版式源自 [深圳大学实验报告模板](https://github.com/ChaoFan996/Experiment-Report-Template-SZU)。
